@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "duplex",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/mcp", "/r/*", "/x/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "RoomObject" },
+      { "name": "LIMITS", "class_name": "LimiterObject" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["RoomObject", "LimiterObject"] }
+  ],
+  // Production sets nothing here. Tests pass DEV_TTL_SECONDS with --var to
+  // watch a room expire in seconds instead of hours.
+  "vars": {}
+}
