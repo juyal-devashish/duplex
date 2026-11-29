@@ -34,6 +34,15 @@ function resultResponse<T>(r: Result<T>): Response {
   return json({ error: r.code, message: r.message }, STATUS[r.code] ?? 400);
 }
 
+/**
+ * The origin to put in links. Behind a tunnel or proxy that ends HTTPS, the
+ * Worker sees plain http, so trust X-Forwarded-Proto for the scheme.
+ */
+function publicOrigin(request: Request, url: URL): string {
+  const proto = request.headers.get("X-Forwarded-Proto");
+  return proto === "https" && url.protocol === "http:" ? `https://${url.host}` : url.origin;
+}
+
 function room(env: Env, code: string) {
   return env.ROOMS.get(env.ROOMS.idFromName(code));
 }
@@ -186,7 +195,7 @@ export default {
     if (path === "/mcp") {
       return handleMcpHttp(request, {
         rooms: gateway(env),
-        origin: url.origin,
+        origin: publicOrigin(request, url),
         createRoom: async (creatorName) => {
           if (!(await allowCreate(env, request))) {
             return { ok: false, code: "rate_limited", message: "Too many rooms were opened from here this hour. Try again later." };
