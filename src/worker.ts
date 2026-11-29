@@ -199,7 +199,9 @@ export default {
     if (path.startsWith("/x/")) return handleReadOnly(env, url);
     if (path.startsWith("/r/")) {
       // Every room page is the same file; the script reads the code from the path.
-      return env.ASSETS.fetch(new Request(new URL("/room.html", url), request));
+      // Ask for "/room", not "/room.html": the asset server redirects the latter,
+      // and passing that redirect on would drop the room code from the URL.
+      return env.ASSETS.fetch(new Request(new URL("/room", url), { headers: request.headers }));
     }
     return env.ASSETS.fetch(request);
   },

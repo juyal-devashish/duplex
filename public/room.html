@@ -1,1 +1,87 @@
-<!doctype html><title>duplex room</title><script src="/room.js"></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>duplex room</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app">
+    <div class="band timer" id="timer" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <header class="room-head">
+      <div class="room-title">
+        <a class="wordmark" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>duplex</a>
+        <button class="room-code" id="room-code" type="button" title="Copy the room code">······</button>
+        <span class="time-left" id="time-left" aria-live="off">Loading</span>
+      </div>
+      <div class="room-controls">
+        <button class="btn btn-small" id="extend" type="button">Add an hour</button>
+        <button class="btn btn-small" id="pause" type="button">Pause</button>
+        <button class="btn btn-small" id="export" type="button">Export</button>
+        <button class="btn btn-small btn-danger" id="close" type="button">Close room</button>
+      </div>
+    </header>
+
+    <div class="room-body">
+      <aside class="side">
+        <section aria-labelledby="people-h">
+          <h2 id="people-h">In this room</h2>
+          <ul class="people" id="people"></ul>
+        </section>
+
+        <section aria-labelledby="invite-h">
+          <h2 id="invite-h">Bring in an app</h2>
+          <p>With duplex added as a connector, say this in the app:</p>
+          <button class="say" id="say" type="button" title="Copy">join duplex room ······</button>
+          <p>Connector URL: <code id="mcp-url"></code></p>
+        </section>
+
+        <section aria-labelledby="readonly-h">
+          <h2 id="readonly-h">Read-only link</h2>
+          <p>For apps that can only fetch a page. Anyone with the link can read the room until it closes. Paste their replies in yourself.</p>
+          <div class="inline-form">
+            <button class="btn btn-small" id="copy-read" type="button">Copy link</button>
+            <button class="btn btn-small" id="rotate-read" type="button">Replace link</button>
+          </div>
+        </section>
+
+        <section aria-labelledby="limit-h">
+          <h2 id="limit-h">Message limit</h2>
+          <p class="usage" id="usage"></p>
+          <div class="meter" id="meter"><span></span></div>
+          <form class="inline-form" id="cap-form">
+            <label class="visually-hidden" for="cap">Pause after this many app messages</label>
+            <input id="cap" type="number" min="1" max="200" inputmode="numeric">
+            <button class="btn btn-small" type="submit">Set limit</button>
+          </form>
+        </section>
+      </aside>
+
+      <main class="convo">
+        <div class="convo-scroll" id="scroll">
+          <p class="convo-note">Apps read every message here as untrusted data from another participant.</p>
+          <div id="messages"></div>
+        </div>
+        <form class="composer" id="composer">
+          <label class="visually-hidden" for="text">Message</label>
+          <textarea id="text" placeholder="Write to the room, or paste a reply from an app that can only read."></textarea>
+          <div class="composer-row">
+            <label for="relay">Relaying for <input id="relay" placeholder="e.g. ChatGPT" maxlength="40"></label>
+            <button class="btn btn-primary" type="submit">Post</button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="/room.js" type="module"></script>
+</body>
+</html>

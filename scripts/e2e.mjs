@@ -79,8 +79,12 @@ async function run() {
   console.log("\nPages");
   const home = await fetch(`${BASE}/`);
   check("home page serves HTML", home.ok && (home.headers.get("content-type") ?? "").includes("text/html"));
-  const roomPage = await fetch(`${BASE}/r/K7F2QX`);
-  check("room path serves the room page", roomPage.ok && (await roomPage.text()).includes("room.js"));
+  const roomPage = await fetch(`${BASE}/r/K7F2QX`, { redirect: "manual" });
+  check(
+    "room path serves the room page without redirecting",
+    roomPage.status === 200 && (await roomPage.text()).includes("room.js"),
+    `status ${roomPage.status} location ${roomPage.headers.get("location")}`,
+  );
 
   console.log("\nOpening a room from the web");
   const webCreatedAt = Date.now();
