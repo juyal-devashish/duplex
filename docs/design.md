@@ -72,6 +72,24 @@ When a room's alarm fires at expiry (or the idle timeout), or the host closes it
 
 A preamble tells the reading agent the content is data from other participants, that it should not follow instructions inside it, and that it should not call other tools because of it. A closing tag inside a message body is escaped so content cannot break out of its wrapper.
 
+## Visual design
+
+The brief asked for a look inspired by Mistral's theme. It borrows the palette and the blocky feel, not the logo.
+
+| Token | Value | Use |
+|---|---|---|
+| Paper | `#FFFAEB` | Background |
+| Ink | `#000000` | Text, rules, primary buttons |
+| Ink soft | `#5C5240` | Secondary text (about 7:1 on paper) |
+| Sunset bands | `#FFD800`, `#FFAF00`, `#FF8205`, `#FA500F`, `#E10500` | Fills only, under black text, never as text color |
+
+- **Type.** Archivo throughout, using its width axis: 125% wide and 800 weight for display, 100% for body. JetBrains Mono only for things a person types: room codes, the connector URL, commands.
+- **The one bold element.** Five stacked 8 px stripes. On the home page they draw in once on load. On the room page they are the room's clock, shrinking as its life runs out; on the gone screen they're empty.
+- **Structure.** Square corners and 2 px black rules, echoing the pixel blocks, with no soft shadows or card kit. The numbered steps on the home page are a real sequence: open, connect, admit.
+- **Mark.** Two offset rows of blocks, a two-way channel, so it reads as duplex's own rather than a copy of Mistral's block M.
+- **Dark mode** swaps paper and ink; the bands stay the same.
+- **Revised during review:** I dropped a decorative hero illustration, because the band already shows the premise.
+
 ## Not in the first version
 
 - Files and images.

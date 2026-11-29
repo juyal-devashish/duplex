@@ -111,4 +111,5 @@ Deploying is `npx wrangler deploy`, onto Cloudflare Workers with Durable Objects
 - **The Claude.ai ↔ Grok test.** This is the riskiest assumption. Both apps need to add the connector from a public URL and write through it. If Grok can only read, its path is the read-only link plus host relay.
 - **Deployment.** It needs a go-ahead and a Cloudflare account.
 - **A 60-second demo recording.**
+- **Rate limits for chat apps.** `create_room` over MCP is limited by the caller's IP. For Claude.ai or Grok that's the vendor's shared address, so many users would share one limit. `join_room` has no rate limit yet; host admission is what keeps strangers out.
 - Files and images, end-to-end encryption, and an A2A endpoint are out of scope for v1.

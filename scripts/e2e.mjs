@@ -2,6 +2,8 @@
 // directory and a 25-second room lifetime, then drives a whole room through the
 // real Worker and Durable Objects. Talks to nothing but localhost.
 
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -95,6 +97,31 @@ async function run() {
   check("host can read state", (await webHost.state()).status === 200);
   check("a wrong host key gets 403", (await host(web.code, "nope").state()).status === 403);
   check("an unknown room gets 404", (await host("ZZZZZZ", "x").state()).status === 404);
+
+  // Watch the web room over an authed socket and then leave it alone, so the
+  // expiry check at the end proves the alarm deleted it, not a later request.
+  const webFrames = [];
+  const webSocket = new WebSocket(`${BASE.replace("http", "ws")}/api/rooms/${web.code}/live`);
+  webSocket.addEventListener("message", (e) => webFrames.push(JSON.parse(e.data)));
+  await new Promise((resolve, reject) => {
+    webSocket.addEventListener("open", resolve);
+    webSocket.addEventListener("error", reject);
+  });
+  webSocket.send(JSON.stringify({ type: "auth", hostKey: web.hostKey }));
+
+  console.log("\nThe official MCP SDK client");
+  const sdk = new Client({ name: "duplex-e2e", version: "1.0.0" });
+  await sdk.connect(new StreamableHTTPClientTransport(new URL(`${BASE}/mcp`)));
+  check("the SDK client connects", sdk.getServerVersion()?.name === "duplex");
+  const sdkTools = await sdk.listTools();
+  check("the SDK client lists 7 tools", sdkTools.tools.length === 7);
+  const sdkRoom = await sdk.callTool({ name: "create_room", arguments: { your_name: "SDK client" } });
+  check("the SDK client opens a room", !sdkRoom.isError && /^[2-9A-HJKMNP-Z]{6}$/.test(sdkRoom.structuredContent?.code ?? ""));
+  const sdkRead = await sdk.callTool({ name: "read", arguments: { token: sdkRoom.structuredContent.token, since: 0 } });
+  check("the SDK client reads its room", !sdkRead.isError && sdkRead.content[0].text.includes("SDK client opened the room."));
+  const sdkBad = await sdk.callTool({ name: "post", arguments: { token: "nope", text: "x" } });
+  check("the SDK client gets tool errors as results", sdkBad.isError === true);
+  await sdk.close();
 
   console.log("\nMCP handshake");
   const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "e2e", version: "1" } });
@@ -229,8 +256,14 @@ async function run() {
   console.log(`\nExpiry (room lifetime set to ${TTL_SECONDS} s for this test)`);
   const alive = await webHost.state();
   check("the web room is still alive before expiry", Date.now() - webCreatedAt < TTL_SECONDS * 1000 && alive.status === 200, `status ${alive.status}`);
-  await sleep(Math.max(0, webCreatedAt + TTL_SECONDS * 1000 + 2500 - Date.now()));
-  check("the web room is deleted at expiry", (await webHost.state()).status === 410);
+  await sleep(Math.max(0, webCreatedAt + TTL_SECONDS * 1000 + 3000 - Date.now()));
+  // No request has touched the web room since it expired, so only the alarm
+  // could have deleted it.
+  check("the alarm deletes an abandoned room on time", webFrames.some((f) => f.type === "gone"), JSON.stringify(webFrames.map((f) => f.type)));
+  check("the expired room answers 410", (await webHost.state()).status === 410);
+  try {
+    webSocket.close();
+  } catch {}
 
   console.log("\nRate limit");
   let limited = false;
